@@ -10,11 +10,11 @@
 
 <body>
     <script>
-        // o que acontece aqui?
+        // variáveis para o tamanho do jogo
         const larguraJogo = 700;
         const alturaJogo = 736;
 
-        // o que essa parte faz?
+        // configurações do phaser
         const config = {
             type: Phaser.AUTO,
             width: larguraJogo,
@@ -35,9 +35,9 @@
             }
         };
 
-        // o que acontece aqui?
         const game = new Phaser.Game(config);
 
+        // variáveis para mecânicas do jogo
         var alien;
         var teclado;
         var fogo;
@@ -55,15 +55,17 @@
         }
 
         function create() {
-            // o que acontece aqui?
             this.add.image(larguraJogo/2, alturaJogo/2, 'background');
 
+            // adiciona o fogo e deixa invisível
             fogo = this.add.sprite(0, 0, 'fogo');
             fogo.setVisible(false);
 
+            // adiciona o player e suas colisões
             alien = this.physics.add.sprite(larguraJogo/2, 0, 'player');
             alien.setCollideWorldBounds(true);
 
+            // permite usar as setas do teclado para mover o alien
             teclado = this.input.keyboard.createCursorKeys();
             
             // adiciona a plataforma
@@ -79,6 +81,7 @@
             // adiciona placar 
             placar = this.add.text(50, 50, 'Moedas:' + pontuacao, {fontSize:'45px', fill:'#495613'});
 
+            // colisão entre o alien e a moeda aumenta a pontuação
             this.physics.add.overlap(alien, moeda, function() {
                 moeda.setVisible(false);
                 var posicaoMoedaX = Phaser.Math.RND.between(50, 650);
@@ -92,16 +95,20 @@
         }
 
         function update() {
+            // esquerda
             if (teclado.left.isDown) {
                 alien.setVelocityX(-150);
             }
+            // direita
             else if (teclado.right.isDown) {
                 alien.setVelocityX(150);
             }
+            // parado
             else {
                 alien.setVelocityX(0);
             }
 
+            // impulso para cima (ativa o fogo)
             if (teclado.up.isDown) {
                 alien.setVelocityY(-150);
                 ativarFogo();
@@ -110,15 +117,17 @@
                 semFogo();
             }
 
+            // posiciona o fogo embaixo do player
             fogo.setPosition(alien.x, alien.y + alien.height/2);
+        }
 
-            function ativarFogo(){
-                fogo.setVisible(true);
-            }
+        // quando chamar a função o fogo fica visível
+        function ativarFogo(){
+            fogo.setVisible(true);
+        }
 
-            function semFogo(){
-                fogo.setVisible(false);
-            }
+        function semFogo(){
+            fogo.setVisible(false);
         }
     </script>
 </body>
