@@ -16,14 +16,18 @@
 
         // configurações do phaser
         const config = {
+            // escolha automática entre Canvas ou WebGL
             type: Phaser.AUTO,
             width: larguraJogo,
             height: alturaJogo,
 
             physics: {
+                // ativa a física para a gravidade e as colisóes funcionarem
                 default: "arcade",
                 arcade: {
+                    // valor da gravidade
                     gravity: {y: 300},
+                    // mostra a hitbox
                     debug: true
                 }
             },
@@ -35,6 +39,7 @@
             }
         };
 
+        // Cria a instância principal do jogo e inicia o motor do Phaser com as configurações definidas
         const game = new Phaser.Game(config);
 
         // variáveis para mecânicas do jogo
@@ -45,6 +50,7 @@
         var moeda;
         var pontuacao = 0;
         var placar;
+        var espinho;
 
         function preload() {
             this.load.image('background', 'assets/bg.png');
@@ -52,6 +58,7 @@
             this.load.image('fogo', 'assets/turbo.png');
             this.load.image('plataforma', 'assets/tijolos.png');
             this.load.image('moeda', 'assets/moeda.png');
+            this.load.image('espinho', 'assets/spike.png');
         }
 
         function create() {
@@ -83,15 +90,40 @@
 
             // colisão entre o alien e a moeda aumenta a pontuação
             this.physics.add.overlap(alien, moeda, function() {
-                moeda.setVisible(false);
-                var posicaoMoedaX = Phaser.Math.RND.between(50, 650);
-                moeda.setPosition(posicaoMoedaX, 100);
-
+                moedaAleatoria();
                 pontuacao +=1;
                 placar.setText('Moedas: ' + pontuacao);
-                moeda.setVisible(true);
+                
             });
 
+            espinho = this.physics.add.staticImage(larguraJogo/2, (alturaJogo/2)-60, 'espinho').setScale(0.15);
+            // Ajusta a hitbox
+            espinho.body.setSize(70, 70); 
+            espinho.body.setOffset(125, 189 );
+
+            // Atualiza o espinho para aplicar as mudanças
+            espinho.refreshBody();
+
+            // alien e espinho se encostam
+            this.physics.add.overlap(alien, espinho, function(){
+                alien.setVisible(false);
+                //sorteia nova posição
+                var posicaoAlienX = Phaser.Math.RND.between(50, 650);
+
+                // Voltar sem velocidade
+                alien.setVelocity(0, 0);
+                alien.setPosition(posicaoAlienX, 100);
+                alien.setVisible(true);
+
+                // Zera o placar
+                pontuacao = 0;
+
+                // atualiza o placar
+                placar.setText('Moedas: ' + pontuacao);
+            })
+
+            // moeda e espinho se encostam e chama a função moedaAleatória
+            this.physics.add.overlap(moeda, espinho, moedaAleatoria)
         }
 
         function update() {
@@ -128,6 +160,15 @@
 
         function semFogo(){
             fogo.setVisible(false);
+        }
+
+        // função para mover a moeda para uma moeda aleatória
+        function moedaAleatoria(){
+            moeda.setVisible(false);
+            var posicaoMoedaX = Phaser.Math.RND.between(50, 650);
+            moeda.setPosition(posicaoMoedaX, 100);
+            moeda.setVisible(true);
+            moeda.setVelocity(0, 0);
         }
     </script>
 </body>
