@@ -51,6 +51,9 @@
         var pontuacao = 0;
         var placar;
         var espinho;
+        var frases = ['Pegue as moedas!', 'É isso aí!', 'Cuidado com o espinho!'];
+        var mensagem;
+        var novaMensagem;
 
         function preload() {
             this.load.image('background', 'assets/bg.png');
@@ -88,11 +91,18 @@
             // adiciona placar 
             placar = this.add.text(50, 50, 'Moedas:' + pontuacao, {fontSize:'45px', fill:'#495613'});
 
+            mensagem = this.add.text(45, 100, frases[0], {fontSize:'45px', fill:'#495613'})
+
             // colisão entre o alien e a moeda aumenta a pontuação
             this.physics.add.overlap(alien, moeda, function() {
                 moedaAleatoria();
                 pontuacao +=1;
                 placar.setText('Moedas: ' + pontuacao);
+
+                if (pontuacao > 10){
+                    novaMensagem = frases[1];
+                    mensagem.setText(novaMensagem);
+                }
                 
             });
 
@@ -120,6 +130,8 @@
 
                 // atualiza o placar
                 placar.setText('Moedas: ' + pontuacao);
+                novaMensagem = frases[2];
+                mensagem.setText(novaMensagem);
             })
 
             // moeda e espinho se encostam e chama a função moedaAleatória
@@ -151,6 +163,8 @@
 
             // posiciona o fogo embaixo do player
             fogo.setPosition(alien.x, alien.y + alien.height/2);
+
+
         }
 
         // quando chamar a função o fogo fica visível
